@@ -7,14 +7,21 @@ from dsv2pulseq.read_dsv import read_dsv
 
 defaults = {
     'out_file': 'external.seq',
-    'ref_volt': 223.529007,
+    'ref_volt': 111,
     'lead_time': 100,
     'hold_time': 30,
     'adc_dead_time': 10,
     'fov': [None, None, None],
     'gamma': 42.576,  # Default: proton gyromagnetic ratio [MHz/T]
     'os_factor': 2,
+    'indep_Tx': False,
+    'elliptical_Tx': True,
 }
+
+# Scaling of the reference voltage when the two transmit channels are driven independently
+# (1/sqrt(2) for circular polarisation, Siemens value for elliptical polarisation).
+ELLIPTICAL_TX_FACTOR = 0.4684682370808343
+CIRCULAR_TX_FACTOR = 1 / 2**0.5
 
 def parse_arguments(argv=None):
     parser = argparse.ArgumentParser(
@@ -25,17 +32,24 @@ def parse_arguments(argv=None):
     parser.add_argument('-o', '--out_file', type=str, help='Output Pulseq file.')
     parser.add_argument('-r', '--ref_volt', type=float, help='Reference voltage of simulation [V].')
     parser.add_argument('-g', '--gamma', type=float, help='Gyromagnetic ratio [MHz/T]. Default is 42.576 (1H).')
-    parser.add_argument('--lead_time', type=int, help='RF lead time [us].')
-    parser.add_argument('--hold_time', type=int, help='RF hold time [us].')
+    parser.add_argument('-b', '--lead_time', type=int, help='RF lead time [us].')
+    parser.add_argument('-a', '--hold_time', type=int, help='RF hold time [us].')
     parser.add_argument('--adc_dead_time', type=int, help='ADC dead time [us].')
     parser.add_argument('--fov', type=float, nargs=3, help='Field of view [mm] for x, y, z.')
     parser.add_argument('--highgain', action='store_true', help='Set receiver gain to high.')
     parser.add_argument('--add_labels', action='store_true', help='Read labels (counters/flags) and add them to the sequence.')
     parser.add_argument('--os_factor', type=int, help='Set readout oversampling factor for the sequence.')
+    parser.add_argument('--indep_Tx', action=argparse.BooleanOptionalAction,
+                        help='The two RF transmit channels are driven independently (scales the reference voltage).')
+    parser.add_argument('--elliptical_Tx', action=argparse.BooleanOptionalAction,
+                        help='Elliptical (instead of circular) transmit polarisation, used with --indep_Tx.')
     # parser.add_argument('--ge', action='store_true', help='Convert sequence to GE.')
 
     parser.set_defaults(**defaults)
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.indep_Tx:
+        args.ref_volt /= ELLIPTICAL_TX_FACTOR if args.elliptical_Tx else CIRCULAR_TX_FACTOR
+    return args
 
 def main(argv=None):
     args = parse_arguments(argv)
