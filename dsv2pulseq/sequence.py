@@ -247,16 +247,19 @@ class Sequence():
         """
         self.os_factor = os_factor
 
-    def make_pulseq_sequence(self, filename=None, fov=[None, None, None], highgain=False, add_labels=False, ge=False):
+    def make_pulseq_sequence(self, filename=None, fov=[None, None, None], highgain=False, add_labels=False, ge=False,
+                             rotation_ext=False):
         """
         Create a Pulseq file from the sequence object.
-        Time tracking is always done in [us] (integers), 
+        Time tracking is always done in [us] (integers),
         time is only converted to [s], when creating a pulseq event
-        
+
         Inputs:
         --------
         filename: If provided, Pulseq sequence will be saved to this file.
         fov: Field of view in [mm] for x, y, z direction, which is set in the Pulseq file
+        rotation_ext: Store gradients that are 3D rotations of earlier blocks once and add the Pulseq 1.5
+                      ROTATIONS extension (needs pypulseq with make_rotation, see dsv2pulseq.rotations).
         """
 
         logging.info("Create Pulseq sequence file.")
@@ -445,6 +448,11 @@ class Sequence():
         if not ok:
             warn(f"PyPulseq timing check failed with {len(error_report)} errors.")
         
+        if rotation_ext:
+            # store repeated, rotated gradients once + Pulseq 1.5 ROTATIONS extension
+            from dsv2pulseq.rotations import factor_rotations
+            pp_seq = factor_rotations(pp_seq)
+
         # write sequence
         pp_seq.write(filename, check_timing=False)
         end_time = time.time()

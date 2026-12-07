@@ -43,6 +43,9 @@ def parse_arguments(argv=None):
                         help='The two RF transmit channels are driven independently (scales the reference voltage).')
     parser.add_argument('--elliptical_Tx', action=argparse.BooleanOptionalAction,
                         help='Elliptical (instead of circular) transmit polarisation, used with --indep_Tx.')
+    parser.add_argument('--rotation_ext', action='store_true',
+                        help='Factor 3D rotations out of the gradients (Pulseq 1.5 ROTATIONS extension). '
+                             'Much smaller files for radial/spiral sequences. Needs pypulseq with make_rotation.')
     # parser.add_argument('--ge', action='store_true', help='Convert sequence to GE.')
 
     parser.set_defaults(**defaults)
@@ -66,7 +69,8 @@ def main(argv=None):
     seq.set_adc_dead_time(args.adc_dead_time)
     seq.set_gamma(args.gamma)  # Override gyromagnetic ratio with user-provided value
     seq.set_os_factor(args.os_factor)
-    seq.make_pulseq_sequence(args.out_file, fov=args.fov, highgain=args.highgain, add_labels=args.add_labels, ge=False)
+    seq.make_pulseq_sequence(args.out_file, fov=args.fov, highgain=args.highgain, add_labels=args.add_labels, ge=False,
+                             rotation_ext=args.rotation_ext)
 
 if __name__ == "__main__":
     sys.exit(main())

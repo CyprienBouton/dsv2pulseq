@@ -25,6 +25,7 @@ Homepage = "https://github.com/mavel101/dsv2pulseq"
 dsv_to_pulseq = "dsv2pulseq.dsv_to_pulseq:main"
 "dsv_to_pulseq.py" = "dsv2pulseq.dsv_to_pulseq:main"  # old script name, kept for existing commands
 insert_twix_data = "dsv2pulseq.insert_twix_data:main"
+seq_factor_rotations = "dsv2pulseq.rotations:main"
 
 [tool.setuptools]
 packages = ["dsv2pulseq"]
